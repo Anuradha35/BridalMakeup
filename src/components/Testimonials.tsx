@@ -1,30 +1,26 @@
+import { useState, useEffect } from 'react';
 import { Star } from 'lucide-react';
-
-const testimonials = [
-  {
-    name: 'Priya Sharma',
-    role: 'Bride',
-    text: 'She made my wedding day absolutely perfect! The makeup was flawless and lasted throughout the entire day. Highly recommended!',
-    rating: 5,
-    image: 'https://images.pexels.com/photos/3763188/pexels-photo-3763188.jpeg?auto=compress&cs=tinysrgb&w=200',
-  },
-  {
-    name: 'Neha Verma',
-    role: 'Model',
-    text: 'Professional, talented, and incredibly skilled! Every photoshoot with her is amazing. She knows exactly how to make the makeup camera-ready.',
-    rating: 5,
-    image: 'https://images.pexels.com/photos/3756681/pexels-photo-3756681.jpeg?auto=compress&cs=tinysrgb&w=200',
-  },
-  {
-    name: 'Anjali Patel',
-    role: 'Client',
-    text: 'Best makeup artist I have worked with! She is so patient and listens to exactly what you want. The results are always stunning.',
-    rating: 5,
-    image: 'https://images.pexels.com/photos/3585089/pexels-photo-3585089.jpeg?auto=compress&cs=tinysrgb&w=200',
-  },
-];
+import { supabase, Testimonial } from '../lib/supabase';
 
 export default function Testimonials() {
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+
+  useEffect(() => {
+    const fetchTestimonials = async () => {
+      try {
+        const { data } = await supabase
+          .from('testimonials')
+          .select('*')
+          .eq('is_active', true)
+          .order('created_at', { ascending: false });
+        if (data) setTestimonials(data);
+      } catch (err) {
+        console.error('Error loading testimonials:', err);
+      }
+    };
+    fetchTestimonials();
+  }, []);
+
   return (
     <section id="testimonials" className="py-20 bg-gradient-to-b from-white to-rose-50">
       <div className="container mx-auto px-4">
@@ -39,20 +35,20 @@ export default function Testimonials() {
         </div>
 
         <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {testimonials.map((testimonial, index) => (
+          {testimonials.map((testimonial) => (
             <div
-              key={index}
+              key={testimonial.id}
               className="bg-white rounded-2xl shadow-lg p-8 hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2"
             >
               <div className="flex items-center mb-6">
                 <img
-                  src={testimonial.image}
-                  alt={testimonial.name}
+                  src={testimonial.image_url}
+                  alt={testimonial.client_name}
                   className="w-16 h-16 rounded-full object-cover mr-4"
                 />
                 <div>
-                  <h4 className="font-bold text-gray-800">{testimonial.name}</h4>
-                  <p className="text-sm text-gray-500">{testimonial.role}</p>
+                  <h4 className="font-bold text-gray-800">{testimonial.client_name}</h4>
+                  <p className="text-sm text-gray-500">{testimonial.service_type}</p>
                 </div>
               </div>
 
@@ -62,7 +58,7 @@ export default function Testimonials() {
                 ))}
               </div>
 
-              <p className="text-gray-600 leading-relaxed italic">"{testimonial.text}"</p>
+              <p className="text-gray-600 leading-relaxed italic">"{testimonial.content}"</p>
             </div>
           ))}
         </div>

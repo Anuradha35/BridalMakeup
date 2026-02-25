@@ -1,12 +1,33 @@
+import { useState, useEffect } from 'react';
 import { Sparkles } from 'lucide-react';
+import { supabase, HeroContent } from '../lib/supabase';
 
 export default function Hero() {
+  const [content, setContent] = useState<HeroContent | null>(null);
+
+  useEffect(() => {
+    const fetchHeroContent = async () => {
+      try {
+        const { data } = await supabase
+          .from('hero_content')
+          .select('*')
+          .maybeSingle();
+        if (data) setContent(data);
+      } catch (err) {
+        console.error('Error loading hero content:', err);
+      }
+    };
+    fetchHeroContent();
+  }, []);
+
+  if (!content) return null;
+
   return (
     <section id="home" className="relative h-screen flex items-center justify-center overflow-hidden">
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{
-          backgroundImage: 'url(https://images.pexels.com/photos/3373736/pexels-photo-3373736.jpeg?auto=compress&cs=tinysrgb&w=1920)',
+          backgroundImage: `url(${content.hero_image_url})`,
         }}
       >
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent"></div>
@@ -22,14 +43,14 @@ export default function Hero() {
           </div>
 
           <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-            Transforming Beauty
+            {content.title}
             <span className="block bg-gradient-to-r from-rose-400 to-pink-600 bg-clip-text text-transparent">
-              With Expertise
+              {content.subtitle}
             </span>
           </h1>
 
           <p className="text-xl md:text-2xl mb-8 text-gray-200">
-            Bringing your dream look to life with personalized makeup artistry for every occasion
+            {content.description}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">
@@ -37,7 +58,7 @@ export default function Hero() {
               onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
               className="bg-gradient-to-r from-rose-500 to-pink-600 text-white px-8 py-4 rounded-full font-semibold hover:shadow-xl hover:scale-105 transition-all duration-300"
             >
-              Book Appointment
+              {content.cta_button_text}
             </button>
             <button
               onClick={() => document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' })}

@@ -1,48 +1,34 @@
-import { useState } from 'react';
-
-const portfolioItems = [
-  {
-    image: 'https://images.pexels.com/photos/1472298/pexels-photo-1472298.jpeg?auto=compress&cs=tinysrgb&w=600',
-    category: 'Bridal',
-  },
-  {
-    image: 'https://images.pexels.com/photos/3373714/pexels-photo-3373714.jpeg?auto=compress&cs=tinysrgb&w=600',
-    category: 'Party',
-  },
-  {
-    image: 'https://images.pexels.com/photos/3992656/pexels-photo-3992656.jpeg?auto=compress&cs=tinysrgb&w=600',
-    category: 'Photoshoot',
-  },
-  {
-    image: 'https://images.pexels.com/photos/3373718/pexels-photo-3373718.jpeg?auto=compress&cs=tinysrgb&w=600',
-    category: 'Bridal',
-  },
-  {
-    image: 'https://images.pexels.com/photos/3065171/pexels-photo-3065171.jpeg?auto=compress&cs=tinysrgb&w=600',
-    category: 'Party',
-  },
-  {
-    image: 'https://images.pexels.com/photos/3373743/pexels-photo-3373743.jpeg?auto=compress&cs=tinysrgb&w=600',
-    category: 'HD',
-  },
-  {
-    image: 'https://images.pexels.com/photos/3992859/pexels-photo-3992859.jpeg?auto=compress&cs=tinysrgb&w=600',
-    category: 'Photoshoot',
-  },
-  {
-    image: 'https://images.pexels.com/photos/3373746/pexels-photo-3373746.jpeg?auto=compress&cs=tinysrgb&w=600',
-    category: 'Party',
-  },
-];
-
-const categories = ['All', 'Bridal', 'Party', 'Photoshoot', 'HD'];
+import { useState, useEffect } from 'react';
+import { supabase, PortfolioImage } from '../lib/supabase';
 
 export default function Portfolio() {
+  const [images, setImages] = useState<PortfolioImage[]>([]);
   const [activeCategory, setActiveCategory] = useState('All');
+  const [categories, setCategories] = useState<string[]>(['All']);
+
+  useEffect(() => {
+    const fetchPortfolioImages = async () => {
+      try {
+        const { data } = await supabase
+          .from('portfolio_images')
+          .select('*')
+          .eq('is_active', true)
+          .order('display_order', { ascending: true });
+        if (data) {
+          setImages(data);
+          const uniqueCategories = ['All', ...new Set(data.map(img => img.category))];
+          setCategories(uniqueCategories);
+        }
+      } catch (err) {
+        console.error('Error loading portfolio images:', err);
+      }
+    };
+    fetchPortfolioImages();
+  }, []);
 
   const filteredItems = activeCategory === 'All'
-    ? portfolioItems
-    : portfolioItems.filter(item => item.category === activeCategory);
+    ? images
+    : images.filter(item => item.category === activeCategory);
 
   return (
     <section id="portfolio" className="py-20 bg-gradient-to-b from-rose-50 to-white">
@@ -74,14 +60,14 @@ export default function Portfolio() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {filteredItems.map((item, index) => (
+          {filteredItems.map((item) => (
             <div
-              key={index}
+              key={item.id}
               className="group relative overflow-hidden rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 aspect-square"
             >
               <img
-                src={item.image}
-                alt={item.category}
+                src={item.image_url}
+                alt={item.title}
                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
